@@ -1,0 +1,11 @@
+const fs = require('fs');
+const score = require('./docs/score.js');
+const model = require('./docs/model.json');
+const [header,...rows] = fs.readFileSync('Phishing_URL_Benchmark_5000.csv','utf8').trim().split(/\r?\n/);
+const features=header.split(',').slice(0,38);
+const samples=rows.map(row=>row.split(',')).filter(row=>row[40]==='test');
+const counts=[0,0,0,0];
+for(const row of samples) counts[2*Number(row[38])+Number(score(model,row)>=0.46)]++;
+console.log('TN FP FN TP',counts);
+if(counts.join()!=='410,87,87,401') throw Error('Benchmark mismatch');
+fs.writeFileSync('docs/benchmark.json',JSON.stringify({features,rows:samples.map(row=>row.slice(0,39).map(Number))}));
